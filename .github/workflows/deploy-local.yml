@@ -91,14 +91,17 @@ jobs:
         env:
           IMAGE_NAME: ${{ steps.image-tag.outputs.IMAGE_NAME }}
         run: |
+          # 0. Garante que a rede externa compartilhada com o Nginx existe
+          docker network inspect proxy-network >/dev/null 2>&1 || docker network create proxy-network
+
           # 1. Puxa a nova imagem já construída pelo GitHub Cloud
           docker pull $IMAGE_NAME
 
           # 2. Executa as migrações no banco
           docker compose run --rm migrator
 
-          # 3. Sobe todos os containers atualizados
-          docker compose up -d
+          # 3. Sobe todos os containers atualizados (removendo órfãos como nginx/ngrok antigos)
+          docker compose up -d --remove-orphans
 
           # 4. Limpa imagens antigas/órfãs para economizar disco
           docker image prune -f
