@@ -1,22 +1,29 @@
-name: Deploy to AWS EC2
+name: Test, Build & Deploy
 
 on:
-  workflow_dispatch: # Executa apenas sob demanda manual no GitHub Actions
-  # push:
-  #   branches:
-  #     - main
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+  workflow_dispatch: # Permite disparar manualmente pelo painel do GitHub Actions
 
-env:
-  AWS_REGION: us-east-1                   # Mude para a sua região (ex: sa-east-1 para São Paulo)
-  ECR_REPOSITORY: pedidos-app             # Nome do seu repositório no ECR
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
 
 jobs:
   test-and-build:
-    name: Test and Build
+    name: Test & Build (GitHub Cloud)
     runs-on: ubuntu-latest
-    
+
     steps:
-      - name: Checkout código
+      - name: Checkout do código
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -28,48 +35,75 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Rodar Testes de Integração
+      - name: Executar Testes Automatizados (Vitest)
         run: npm run test:run
 
-      - name: Configurar credenciais da AWS
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Login no Amazon ECR
-        id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v2
-
-      - name: Build, tag, e push da imagem para o ECR
-        env:
-          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          IMAGE_TAG: ${{ github.sha }}
+      - name: Login no GitHub Container Registry (GHCR)
         run: |
-          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG -t $ECR_REGISTRY/$ECR_REPOSITORY:latest .
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY --all-tags
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Definir tags da imagem
+        id: image-tag
+        run: |
+          REPO_LOWER=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          echo "IMAGE_BASE=ghcr.io/$REPO_LOWER" >> $GITHUB_OUTPUT
+          echo "TAG_SHA=ghcr.io/$REPO_LOWER:${{ github.sha }}" >> $GITHUB_OUTPUT
+          echo "TAG_LATEST=ghcr.io/$REPO_LOWER:latest" >> $GITHUB_OUTPUT
+
+      - name: Build e Push da Imagem Docker
+        run: |
+          docker build \
+            -t ${{ steps.image-tag.outputs.TAG_LATEST }} \
+            -t ${{ steps.image-tag.outputs.TAG_SHA }} .
+          docker push ${{ steps.image-tag.outputs.IMAGE_BASE }} --all-tags
 
   deploy:
-    name: Deploy to EC2
+    name: Deploy (Self-Hosted)
     needs: test-and-build
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
 
     steps:
-      - name: Executar Deploy via SSH
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USERNAME }} # geralmente 'ubuntu' ou 'ec2-user'
-          key: ${{ secrets.EC2_SSH_KEY }}
-          script: |
-            # Puxa o registry do ECR direto (requer que a EC2 tenha a role IAM de ECR configurada)
-            aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com
-            
-            cd ~/pedidos-app
-            # Puxa a imagem latest
-            docker-compose pull app worker
-            # Reinicia a aplicação e os workers com a nova imagem
-            docker-compose up -d --no-deps app worker
-            # Limpa imagens antigas para não lotar o disco
-            docker image prune -af
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Login no GHCR no Servidor Local
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Definir nome da imagem
+        id: image-tag
+        run: |
+          REPO_LOWER=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          echo "IMAGE_NAME=ghcr.io/$REPO_LOWER:latest" >> $GITHUB_OUTPUT
+
+      - name: Criar .env.production a partir do GitHub Secret
+        env:
+          ENV_PRODUCTION: ${{ secrets.ENV_PRODUCTION }}
+        run: |
+          if [ -z "$ENV_PRODUCTION" ]; then
+            echo "ERRO: O secret ENV_PRODUCTION não está configurado no GitHub!"
+            exit 1
+          fi
+          echo "$ENV_PRODUCTION" > .env.production
+          cp .env.production .env
+          chmod 600 .env.production .env
+          echo ".env.production e .env gerados com sucesso."
+
+      - name: Deploy dos Containers com Docker Compose
+        env:
+          IMAGE_NAME: ${{ steps.image-tag.outputs.IMAGE_NAME }}
+        run: |
+          # 0. Garante que a rede externa compartilhada com o Nginx existe
+          docker network inspect proxy-network >/dev/null 2>&1 || docker network create proxy-network
+
+          # 1. Puxa a nova imagem já construída pelo GitHub Cloud
+          docker pull $IMAGE_NAME
+
+          # 2. Executa as migrações no banco
+          docker compose run --rm migrator
+
+          # 3. Sobe todos os containers atualizados (removendo órfãos)
+          docker compose up -d --remove-orphans
+
+          # 4. Limpa imagens antigas/órfãs para economizar disco
+          docker image prune -f
