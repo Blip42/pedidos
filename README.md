@@ -37,9 +37,9 @@ flowchart TB
     Client -->|HTTPS| Nginx
     Nginx -->|Proxy Pass| NextApp
     
-    NextApp -->|Leituras & Transações Atômicas| Postgres
-    NextApp -->|Publica Jobs & Eventos| Redis
-    NextApp <-->|Eventos em Tempo Real (SSE)| Redis
+    NextApp -->|"Leituras & Transações Atômicas"| Postgres
+    NextApp -->|"Publica Jobs & Eventos"| Redis
+    NextApp <-->|"Eventos em Tempo Real (SSE)"| Redis
 
     Redis -->|Consumo de Tarefas| Worker
     Worker -->|Persistência de Estados| Postgres
