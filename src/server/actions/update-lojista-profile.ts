@@ -7,49 +7,6 @@ import { stores, user } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { checkOpenPixKey, PixKeyCheckResult } from "@/server/modules/payments/openpix";
-import { redis } from "@/lib/redis";
-
-/**
- * Server Action para validação de chave Pix com Rate Limit no Redis
- * Limite: Máximo 5 consultas de validação a cada 10 minutos por lojista para proteger contra varredura/bloqueio DICT
- */
-export async function validatePixKeyAction(pixKey: string): Promise<PixKeyCheckResult> {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  if (!session || session.user.role !== "LOJISTA") {
-    return { valid: false, error: "Não autorizado." };
-  }
-
-  const cleanKey = pixKey?.trim();
-  if (!cleanKey) {
-    return { valid: false, error: "Informe uma chave Pix para validar." };
-  }
-
-  // Rate Limiting no Redis por usuário
-  const rateLimitKey = `rate-limit:pix-check:${session.user.id}`;
-  const currentAttempts = await redis.incr(rateLimitKey);
-
-  if (currentAttempts === 1) {
-    // Expira em 10 minutos (600 segundos)
-    await redis.expire(rateLimitKey, 600);
-  }
-
-  const MAX_ATTEMPTS = 5;
-  if (currentAttempts > MAX_ATTEMPTS) {
-    const ttl = await redis.ttl(rateLimitKey);
-    const minutesLeft = Math.ceil(ttl / 60);
-    return {
-      valid: false,
-      error: `Limite de validações atingido (${MAX_ATTEMPTS} tentativas). Aguarde ${minutesLeft} minutos para tentar novamente.`,
-    };
-  }
-
-  return await checkOpenPixKey(cleanKey);
-}
-
 import { RESERVED_SLUGS } from "@/server/modules/store/schema";
 
 const businessHoursSchema = z.object({

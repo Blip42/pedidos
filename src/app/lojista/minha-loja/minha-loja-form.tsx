@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { updateLojistaProfile, validatePixKeyAction } from "@/server/actions/update-lojista-profile";
-import type { PixKeyCheckResult } from "@/server/modules/payments/openpix";
+import { updateLojistaProfile } from "@/server/actions/update-lojista-profile";
 
 interface MinhaLojaFormProps {
   initialData: {
@@ -55,31 +54,7 @@ export function MinhaLojaForm({ initialData }: MinhaLojaFormProps) {
     return "auto";
   });
 
-  // Estados de Validação Pix no Banco Central
   const [pixKeyInput, setPixKeyInput] = useState(initialData.pixKey || "");
-  const [isValidatingPix, setIsValidatingPix] = useState(false);
-  const [pixValidation, setPixValidation] = useState<PixKeyCheckResult | null>(null);
-  const [pixValidationError, setPixValidationError] = useState<string | null>(null);
-
-  const handleValidatePixKey = async () => {
-    if (!pixKeyInput.trim()) return;
-    setIsValidatingPix(true);
-    setPixValidationError(null);
-    setPixValidation(null);
-
-    try {
-      const res = await validatePixKeyAction(pixKeyInput);
-      if (res.valid) {
-        setPixValidation(res);
-      } else {
-        setPixValidationError(res.error || "Chave Pix não encontrada.");
-      }
-    } catch (e) {
-      setPixValidationError("Erro ao verificar chave no momento.");
-    } finally {
-      setIsValidatingPix(false);
-    }
-  };
 
   const [operatingDays, setOperatingDays] = useState<string[]>(
     initialData.businessHours?.operatingDays || ["1", "2", "3", "4", "5"]
@@ -203,66 +178,17 @@ export function MinhaLojaForm({ initialData }: MinhaLojaFormProps) {
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1.5">Chave Pix</label>
-          <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
-            <input
-              type="text"
-              name="pixKey"
-              value={pixKeyInput}
-              onChange={(e) => {
-                setPixKeyInput(e.target.value);
-                setPixValidation(null);
-                setPixValidationError(null);
-              }}
-              placeholder="CPF, E-mail, Celular ou Chave Aleatória"
-              className="w-full sm:flex-1 min-w-0 border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all"
-            />
-            <button
-              type="button"
-              onClick={handleValidatePixKey}
-              disabled={isValidatingPix || !pixKeyInput.trim()}
-              className="w-full sm:w-auto px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs rounded-xl border border-gray-300 transition-colors whitespace-nowrap disabled:opacity-50"
-            >
-              {isValidatingPix ? "Consultando..." : "Verificar Titular"}
-            </button>
-          </div>
+          <input
+            type="text"
+            name="pixKey"
+            value={pixKeyInput}
+            onChange={(e) => setPixKeyInput(e.target.value)}
+            placeholder="CPF, E-mail, Celular ou Chave Aleatória"
+            className="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all"
+          />
           <p className="text-xs text-gray-500 mt-1.5">
             Deixe em branco se não quiser receber pagamentos Pix automáticos.
           </p>
-
-          {/* Resultado da Validação no Banco Central */}
-          {pixValidation && (
-            <div className="mt-3 p-3.5 bg-green-50 border border-green-200 rounded-xl text-sm animate-in fade-in">
-              <div className="flex items-center gap-2 text-green-800 font-bold mb-1">
-                <svg className="w-4 h-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                </svg>
-                Chave validada no Banco Central!
-              </div>
-              <div className="text-xs text-green-900 space-y-0.5 mt-2 bg-white/70 p-2.5 rounded-lg border border-green-100">
-                {pixValidation.owner?.name && (
-                  <p><span className="text-gray-500 font-medium">Titular:</span> <strong className="font-semibold text-gray-900">{pixValidation.owner.name}</strong></p>
-                )}
-                {pixValidation.owner?.psp && (
-                  <p><span className="text-gray-500 font-medium">Banco:</span> {pixValidation.owner.psp}</p>
-                )}
-                {pixValidation.owner?.taxID && (
-                  <p><span className="text-gray-500 font-medium">Documento:</span> {pixValidation.owner.taxID}</p>
-                )}
-                {pixValidation.type && (
-                  <p><span className="text-gray-500 font-medium">Tipo:</span> {pixValidation.type}</p>
-                )}
-              </div>
-            </div>
-          )}
-
-          {pixValidationError && (
-            <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-start gap-2 animate-in fade-in">
-              <svg className="w-4 h-4 text-red-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-              <span>{pixValidationError}</span>
-            </div>
-          )}
         </div>
       </div>
 
