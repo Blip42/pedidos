@@ -72,13 +72,15 @@ export async function createOrderAction(payload: CheckoutInput) {
       };
     }
 
-    // Trava de Segurança: Verificar se a loja está aberta
-    const isOpen = isStoreOpenNow(store.manualIsOpen, store.businessHours as any);
-    if (!isOpen) {
-      return {
-        success: false,
-        error: "A loja está fechada no momento e não está recebendo novos pedidos.",
-      };
+    // Trava de Segurança: Verificar se a loja está aberta (encomendas podem ser feitas 24h)
+    if (data.cartType !== "encomenda") {
+      const isOpen = isStoreOpenNow(store.manualIsOpen, store.businessHours as any);
+      if (!isOpen) {
+        return {
+          success: false,
+          error: "A loja está fechada no momento e não está recebendo novos pedidos para pronta-entrega.",
+        };
+      }
     }
 
     // Trava de Segurança: Verificar se a modalidade escolhida (DELIVERY ou PICKUP) é aceita pela loja

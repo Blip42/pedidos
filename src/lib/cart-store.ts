@@ -25,6 +25,13 @@ interface CartState {
   getTotalItems: () => number;
 }
 
+function generateCartItemId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `cart-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+}
+
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
@@ -61,7 +68,7 @@ export const useCartStore = create<CartState>()(
             newItems[existingItemIndex].quantity += quantity;
           } else {
             newItems.push({
-              cartItemId: crypto.randomUUID(),
+              cartItemId: generateCartItemId(),
               product,
               quantity,
               notes: cleanNotes,

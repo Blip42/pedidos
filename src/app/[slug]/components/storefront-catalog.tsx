@@ -119,7 +119,7 @@ export function StorefrontCatalog({
 
       {/* FLOATING CART SUMMARY (Mobile First) */}
       {mounted && cart.items.length > 0 && (
-        <div className="fixed bottom-0 left-0 w-full p-4 z-50 animate-in slide-in-from-bottom-5">
+        <div className="fixed bottom-0 left-0 right-0 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] z-50 animate-in slide-in-from-bottom-5">
           <button
             onClick={() => setIsCartOpen(true)}
             className="w-full bg-[var(--color-primary)] text-white rounded-xl shadow-lg shadow-black/10 p-4 flex items-center justify-between font-medium cursor-pointer active:scale-[0.99] transition-transform"

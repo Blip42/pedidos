@@ -51,6 +51,7 @@ export function CheckoutModal({ isOpen, onClose, businessHours, isStoreOpen = tr
   const cart = useCartStore();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const canOrder = isStoreOpen || cart.cartType === "encomenda";
 
   const allowedMethods: ("PICKUP" | "DELIVERY")[] =
     businessHours?.deliveryMethods && businessHours.deliveryMethods.length > 0
@@ -180,8 +181,8 @@ export function CheckoutModal({ isOpen, onClose, businessHours, isStoreOpen = tr
     e.preventDefault();
     setError(null);
 
-    if (!isStoreOpen) {
-      setError("A loja está fechada no momento. Não é possível concluir o pedido agora.");
+    if (!canOrder) {
+      setError("A loja está fechada no momento. Não é possível concluir o pedido de pronta-entrega agora.");
       return;
     }
 
@@ -403,17 +404,17 @@ export function CheckoutModal({ isOpen, onClose, businessHours, isStoreOpen = tr
           <div>
             <h2 className="text-2xl font-bold mb-4 text-gray-900 dark:text-white">Finalizar Pedido</h2>
             
-            {!isStoreOpen && (
+            {!canOrder && (
               <div className="mb-4 p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-xl text-sm text-rose-700 dark:text-rose-300 flex items-start gap-2">
                 <svg className="w-5 h-5 shrink-0 mt-0.5 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
-                <span>A loja está fechada no momento. Não é possível preencher dados nem enviar pedidos.</span>
+                <span>A loja está fechada no momento. Não é possível preencher dados nem enviar pedidos de pronta-entrega.</span>
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              <fieldset disabled={!isStoreOpen} className="space-y-4 contents">
+              <fieldset disabled={!canOrder} className="space-y-4 contents">
               {error && (
                 <div className="bg-red-50 text-red-600 p-3.5 rounded-xl text-base border border-red-100">
                   {error}
@@ -687,14 +688,14 @@ export function CheckoutModal({ isOpen, onClose, businessHours, isStoreOpen = tr
                   </button>
                   <button 
                     type="submit"
-                    disabled={isLoading || !isStoreOpen}
+                    disabled={isLoading || !canOrder}
                     className={`flex-1 py-3.5 text-base font-bold rounded-xl shadow-lg transition-all ${
-                      isStoreOpen
+                      canOrder
                         ? "bg-[var(--color-primary)] text-white hover:opacity-90 cursor-pointer disabled:opacity-50"
                         : "bg-gray-200 dark:bg-gray-800 text-gray-400 dark:text-gray-500 cursor-not-allowed opacity-60"
                     }`}
                   >
-                    {!isStoreOpen 
+                    {!canOrder 
                       ? "Loja Fechada" 
                       : isLoading 
                         ? "Processando..." 
