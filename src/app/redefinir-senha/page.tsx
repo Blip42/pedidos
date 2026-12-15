@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 export const metadata: Metadata = {
-  title: "Redefinir Senha | SaaS Confeitaria",
+  title: "Redefinir Senha | PPedidos",
 };
 
 export default function ResetPasswordPage() {

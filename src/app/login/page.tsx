@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: "Login | SaaS Confeitaria",
+  title: "Login | PPedidos",
   description: "Faça login na sua conta para acessar seu painel.",
 };
 

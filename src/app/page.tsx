@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Venda Online e Gerencie seus Pedidos | Sem Mensalidade",
+  title: "PPedidos | Venda Online e Gerencie seus Pedidos",
   description: "Crie sua vitrine virtual, receba pagamentos via PIX na hora e gerencie pedidos de pronta-entrega e encomendas sem mensalidade fixa.",
 };
 
@@ -17,7 +17,7 @@ export default function LandingPage() {
               P
             </span>
             <span className="font-extrabold text-xl tracking-tight text-gray-900">
-              Pedidos<span className="text-purple-600">SaaS</span>
+              P<span className="text-purple-600">Pedidos</span>
             </span>
           </Link>
 
@@ -45,7 +45,7 @@ export default function LandingPage() {
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-50 border border-purple-200/60 text-purple-700 text-xs font-bold uppercase tracking-wider mb-6 animate-pulse">
             <span>✨ Sem mensalidade</span>
             <span className="text-gray-300">•</span>
-            <span>Apenas R$ 1 por venda</span>
+            <span>Apenas R$ 0,99 por venda</span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl font-black text-gray-900 tracking-tight leading-[1.1] mb-6">
@@ -106,7 +106,7 @@ export default function LandingPage() {
               <div className="w-10 h-10 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center text-lg mb-4">
                 🏷️
               </div>
-              <h3 className="font-bold text-gray-900 text-base mb-2">Risco Zero: R$ 1 por Venda</h3>
+              <h3 className="font-bold text-gray-900 text-base mb-2">Risco Zero: R$ 0,99 por Venda</h3>
               <p className="text-sm text-gray-500 leading-relaxed">
                 Você só paga quando vender. Sem contratos, sem taxas de adesão e sem surpresas no fim do mês.
               </p>
@@ -133,7 +133,7 @@ export default function LandingPage() {
 
       {/* FOOTER */}
       <footer className="border-t border-gray-100 py-8 text-center text-xs text-gray-400">
-        <p>© {new Date().getFullYear()} PedidosSaaS. A plataforma de vendas para quem faz e vende com amor.</p>
+        <p>© {new Date().getFullYear()} PPedidos. A plataforma de vendas para quem faz e vende com amor.</p>
       </footer>
     </div>
   );

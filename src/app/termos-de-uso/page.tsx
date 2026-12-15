@@ -3,7 +3,7 @@ import Link from "next/link";
 import { TermsContent } from "@/components/legal/terms-content";
 
 export const metadata: Metadata = {
-  title: "Termos de Uso e Licenciamento | SaaS",
+  title: "Termos de Uso e Licenciamento | PPedidos",
   description: "Contrato de licenciamento de software SaaS e termos de uso para lojistas.",
 };
 

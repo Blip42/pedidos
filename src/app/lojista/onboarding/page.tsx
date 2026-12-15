@@ -2,7 +2,7 @@ import { OnboardingForm } from "./onboarding-form";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Configurar Vitrine | SaaS Confeitaria",
+  title: "Configurar Vitrine | PPedidos",
 };
 
 export default function OnboardingPage() {

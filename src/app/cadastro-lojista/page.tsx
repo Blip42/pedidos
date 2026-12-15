@@ -2,7 +2,7 @@ import { RegisterForm } from "./register-form";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Criar loja | SaaS Confeitaria",
+  title: "Criar loja | PPedidos",
   description: "Cadastre-se e comece a vender seus produtos online.",
 };
 

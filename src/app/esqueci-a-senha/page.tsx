@@ -2,7 +2,7 @@ import { ForgotPasswordForm } from "./forgot-password-form";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Recuperar Senha | SaaS Confeitaria",
+  title: "Recuperar Senha | PPedidos",
 };
 
 export default function ForgotPasswordPage() {
