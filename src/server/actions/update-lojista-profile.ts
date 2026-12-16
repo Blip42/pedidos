@@ -8,6 +8,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { RESERVED_SLUGS } from "@/server/modules/store/schema";
+import { createOpenPixSubaccount } from "@/server/modules/payments/openpix";
 
 const businessHoursSchema = z.object({
   operatingDays: z.array(z.string()).default([]),
@@ -119,6 +120,15 @@ export async function updateLojistaProfile(formData: FormData) {
     await db.update(stores)
       .set(updateStoreFields)
       .where(eq(stores.id, store.id));
+
+    // Garante que a subconta exista na OpenPix/Woovi para receber splits automaticamente
+    if (pixKey && pixKey.trim() !== "") {
+      try {
+        await createOpenPixSubaccount(storeName, pixKey.trim());
+      } catch (subErr) {
+        console.error("[Minha Loja] Erro ao registrar subconta na OpenPix:", subErr);
+      }
+    }
 
     // Atualizar Usuário
     if (userName !== session.user.name) {

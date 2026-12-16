@@ -120,6 +120,49 @@ export async function getOpenPixChargeByCorrelationId(correlationId: string): Pr
 }
 
 /**
+ * Cria (ou garante) uma Subconta na OpenPix/Woovi vinculada à chave Pix do lojista
+ * Necessário para receber splits do tipo SPLIT_SUB_ACCOUNT
+ */
+export async function createOpenPixSubaccount(name: string, pixKey: string): Promise<{ created: boolean; alreadyExists?: boolean }> {
+  const appId = process.env.OPENPIX_APP_ID;
+  if (!appId) {
+    throw new Error('Missing OPENPIX_APP_ID environment variable.');
+  }
+
+  const cleanPixKey = pixKey.trim();
+  const cleanName = name.trim();
+  if (!cleanPixKey || !cleanName) {
+    return { created: false };
+  }
+
+  const response = await fetch(`${OPENPIX_API_URL}/subaccount`, {
+    method: 'POST',
+    headers: {
+      'Authorization': appId,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      name: cleanName,
+      pixKey: cleanPixKey,
+    }),
+  });
+
+  if (response.ok) {
+    return { created: true };
+  }
+
+  const errorBody = await response.text();
+  // Se a subconta já existir para essa chave Pix, seguimos normalmente
+  if (response.status === 400 || response.status === 409) {
+    console.info('[OpenPix Subaccount] Já existente ou aviso:', response.status, errorBody);
+    return { created: false, alreadyExists: true };
+  }
+
+  console.error('[OpenPix Subaccount Error]', response.status, errorBody);
+  throw new Error(`Failed to create subaccount in OpenPix: ${response.status} ${response.statusText}`);
+}
+
+/**
  * Verifica a assinatura HMAC enviada no Webhook da OpenPix
  * Evita que usuários maliciosos falsifiquem chamadas dizendo que pagaram.
  */

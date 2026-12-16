@@ -181,6 +181,7 @@ export async function createOrderAction(payload: CheckoutInput) {
           {
             pixKey: store.pixKey,
             value: merchantSplitValue,
+            splitType: "SPLIT_SUB_ACCOUNT" as const,
           },
         ]
       : undefined;

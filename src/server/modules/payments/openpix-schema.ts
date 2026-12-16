@@ -14,6 +14,7 @@ export const openpixCustomerSchema = z.object({
 export const openpixSplitSchema = z.object({
   pixKey: z.string().min(1, 'A chave PIX do split é obrigatória'),
   value: z.number().int().positive('O valor do split deve ser um inteiro positivo em centavos'),
+  splitType: z.enum(['SPLIT_SUB_ACCOUNT', 'SPLIT_INTERNAL_TRANSFER', 'SPLIT_PARTNER']).optional(),
 });
 
 export const createChargeInputSchema = z.object({
