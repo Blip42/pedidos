@@ -173,7 +173,7 @@ describe('Integration Tests: Checkout & Payments Flow', () => {
     expect(createOpenPixCharge).toHaveBeenCalledWith(
       expect.objectContaining({ 
         value: 10300,
-        splits: [{ pixKey: 'lojista@pix.com', value: 10000 }]
+        splits: [{ pixKey: 'lojista@pix.com', value: 10000, splitType: 'SPLIT_SUB_ACCOUNT' }]
       })
     );
   });
