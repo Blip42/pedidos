@@ -24,7 +24,7 @@ export const stores = pgTable('stores', {
   planType: planTypeEnum('plan_type').default('PERCENTAGE').notNull(),
   
   // Configurações de Pagamento / Split (OpenPix)
-  transactionFeeCents: integer('transaction_fee_cents').notNull().default(0),
+  transactionFeeCents: integer('transaction_fee_cents').notNull().default(99),
   passFeeToCustomer: boolean('pass_fee_to_customer').notNull().default(false),
   isActive: boolean('is_active').notNull().default(true),
 
